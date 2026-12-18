@@ -88,6 +88,25 @@ button{font:inherit;cursor:pointer}
 .sbtn.def{background:var(--card);border:1px solid var(--border);color:var(--text);font-weight:650}
 .pin{text-align:center;letter-spacing:14px;font-size:26px;margin-top:10px;-webkit-text-security:disc}
 .reset{width:100%;margin-top:15px;padding:13px;border:1px solid var(--border);border-radius:12px;background:var(--card);color:var(--text);font-weight:650}
+/* ===== YANGI YIL BEZAGI (10-dekabrdan 14-yanvargacha avtomatik yoqiladi) ===== */
+.garland,.hat{display:none}
+.logowrap{position:relative;display:block;flex-shrink:0}
+@media (max-width:340px){.logowrap{display:none}}
+.ny-on body{padding-top:calc(env(safe-area-inset-top) + 18px)}
+.ny-on .garland{position:fixed;top:0;left:0;right:0;height:34px;display:flex;justify-content:space-around;padding:env(safe-area-inset-top) 4px 0;pointer-events:none;z-index:35}
+.ny-on .garland::before{content:"";position:absolute;left:0;right:0;top:calc(env(safe-area-inset-top) + 2px);height:2px;background:var(--muted);opacity:.5}
+.garland i{width:10px;height:15px;margin-top:5px;border-radius:50% 50% 55% 55%;position:relative;animation:nyblink 1.6s infinite}
+.garland i::before{content:"";position:absolute;top:-5px;left:2px;width:6px;height:6px;background:var(--muted);border-radius:2px}
+.garland i:nth-child(4n+1){background:#e63946;color:#e63946}
+.garland i:nth-child(4n+2){background:#ffb703;color:#ffb703;animation-delay:.4s}
+.garland i:nth-child(4n+3){background:#2a9d8f;color:#2a9d8f;animation-delay:.8s}
+.garland i:nth-child(4n){background:#4361ee;color:#4361ee;animation-delay:1.2s}
+@keyframes nyblink{0%,100%{opacity:1;box-shadow:0 0 9px 2px currentColor}50%{opacity:.45;box-shadow:0 0 2px 0 currentColor}}
+.ny-on .hat{display:block;position:absolute;top:-15px;left:-9px;width:44px;height:36px;transform:rotate(-14deg);filter:drop-shadow(0 2px 2px #0003);pointer-events:none}
+.flake{position:fixed;top:-24px;z-index:30;pointer-events:none;color:#9fcdee;text-shadow:0 0 4px #fff6;animation:nyfall linear infinite}
+@keyframes nyfall{0%{transform:translate(0,-5vh) rotate(0)}50%{transform:translate(24px,55vh) rotate(180deg)}100%{transform:translate(-10px,108vh) rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.flake,.garland i{animation:none}}
+/* ===== /YANGI YIL ===== */
 </style>
 <script>
 (function(){
@@ -117,8 +136,9 @@ button{font:inherit;cursor:pointer}
 </script>
 </head>
 <body>
+<div class="garland" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
 <main>
-<header><img class="logo" src="logo.png" alt="Ishonch" width="48" height="48"><div><h1>Ishonch kalkulator</h1><div class="sub">Kredit narxini hisoblash</div></div><div class="hbtns"><button class="gear" id="theme" type="button" aria-label="Mavzuni almashtirish"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/></svg></button><button class="gear" id="gear" type="button" aria-label="Sozlamalar"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h9M17 6h3M4 12h3M11 12h9M4 18h11M19 18h1"/><circle cx="15" cy="6" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="18" r="2"/></svg></button></div></header>
+<header><span class="logowrap"><img class="logo" src="logo.png" alt="Ishonch" width="48" height="48"><svg class="hat" viewBox="0 0 44 36" aria-hidden="true"><path d="M5 30 C8 10 22 2 34 9 C30 12 30 20 34 30 Z" fill="#d62839"/><path d="M3 29 Q20 36 38 28 L37 22 Q20 29 4 23 Z" fill="#fff"/><circle cx="35" cy="8" r="5" fill="#fff"/></svg></span><div><h1>Ishonch kalkulator</h1><div class="sub">Kredit narxini hisoblash</div></div><div class="hbtns"><button class="gear" id="theme" type="button" aria-label="Mavzuni almashtirish"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/></svg></button><button class="gear" id="gear" type="button" aria-label="Sozlamalar"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h9M17 6h3M4 12h3M11 12h9M4 18h11M19 18h1"/><circle cx="15" cy="6" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="18" r="2"/></svg></button></div></header>
 <div class="tabs" id="tabs">
 <button class="tab active" data-type="official" type="button">Rasmiy<br><small>(ish joyi bor)</small></button>
 <button class="tab" data-type="unofficial" type="button">Norasmiy<br><small>(ish joyi yo‘q)</small></button>
@@ -419,6 +439,27 @@ button{font:inherit;cursor:pointer}
   calculate();
 })();
 if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){});});}
+</script>
+<script>
+/* Yangi yil bezagi: 10-dekabr — 14-yanvar. Sinash: ?ny=1 (yoqish), ?ny=0 (o'chirish) */
+(function(){
+  var q=location.search.match(/[?&]ny=(\d)/), d=new Date(), m=d.getMonth(), day=d.getDate();
+  var on=(m===11&&day>=10)||(m===0&&day<=14);
+  if(q) on=q[1]==='1';
+  if(!on) return;
+  document.documentElement.classList.add('ny-on');
+  if(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  for(var i=0;i<26;i++){
+    var f=document.createElement('span');
+    f.className='flake';f.textContent='❄';
+    f.style.left=(Math.random()*100)+'vw';
+    f.style.fontSize=(10+Math.random()*14)+'px';
+    f.style.opacity=(0.5+Math.random()*0.5).toFixed(2);
+    f.style.animationDuration=(9+Math.random()*9)+'s';
+    f.style.animationDelay=(-Math.random()*14)+'s';
+    document.body.appendChild(f);
+  }
+})();
 </script>
 </body>
 </html>
