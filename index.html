@@ -1,0 +1,423 @@
+<!doctype html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#146c43" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0e1511" media="(prefers-color-scheme: dark)">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Ishonch">
+<title>Ishonch kalkulator</title>
+<style>
+:root{color-scheme:light dark;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;
+--bg:#f3f6f4;--text:#17211b;--muted:#55645b;--card:#ffffff;--line:#edf1ee;--border:#d9e2dc;--soft:#f7f9f7;--term-text:#34443a;
+--accent:#146c43;--accent-text:#146c43;--on-accent:#ffffff;--result-bg:#edf7f0;--result-cap:#4a6354;--tabs-bg:#e4ece7;--tab-text:#42544a;
+--x-bg:#eef3ef;--x-text:#42544a;--danger:#b3261e;--shadow:#193b2410;--focus:#16834e;--overlay:#0b1a1080;--tab-on-bg:#ffffff;--tab-on-text:#146c43}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e1511;--text:#e9f0ea;--muted:#a6b5ab;--card:#17201a;--line:#26332b;--border:#34453a;--soft:#1e2a22;--term-text:#d4e0d7;
+--accent:#1c7a4d;--accent-text:#6fd6a3;--on-accent:#ffffff;--result-bg:#1a2a21;--result-cap:#a9c0b1;--tabs-bg:#1e2a22;--tab-text:#b4c4b9;
+--x-bg:#26332b;--x-text:#d4e0d7;--danger:#ff8f80;--shadow:#00000040;--focus:#4cc08a;--overlay:#000000b0;--tab-on-bg:#2f6b4a;--tab-on-text:#ffffff}}
+:root[data-theme="dark"]{--bg:#0e1511;--text:#e9f0ea;--muted:#a6b5ab;--card:#17201a;--line:#26332b;--border:#34453a;--soft:#1e2a22;--term-text:#d4e0d7;
+--accent:#1c7a4d;--accent-text:#6fd6a3;--on-accent:#ffffff;--result-bg:#1a2a21;--result-cap:#a9c0b1;--tabs-bg:#1e2a22;--tab-text:#b4c4b9;
+--x-bg:#26332b;--x-text:#d4e0d7;--danger:#ff8f80;--shadow:#00000040;--focus:#4cc08a;--overlay:#000000b0;--tab-on-bg:#2f6b4a;--tab-on-text:#ffffff}
+:root[data-theme="light"]{color-scheme:light}:root[data-theme="dark"]{color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);padding:env(safe-area-inset-top) 16px env(safe-area-inset-bottom)}
+main{max-width:520px;margin:0 auto;padding:24px 0}
+header{display:flex;align-items:center;gap:10px;margin-bottom:22px}
+header>div:not(.hbtns){min-width:0;flex:1}
+.logo{width:48px;height:48px;border-radius:16px;object-fit:cover;flex-shrink:0;display:block}
+h1{font-size:clamp(14px,4.6vw,22px);margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis} .sub{color:var(--muted);font-size:13px;margin-top:3px}
+header .sub{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media (max-width:400px){.gear{width:40px;height:40px}}
+@media (max-width:340px){.logo{display:none}}
+.card{background:var(--card);border-radius:20px;padding:18px;box-shadow:0 5px 24px var(--shadow)}
+label{display:block;font-weight:650;font-size:14px;margin:0 0 8px}
+input{width:100%;font:inherit;font-size:22px;font-weight:650;padding:14px;border:1.5px solid var(--border);border-radius:12px;outline:none;color:var(--text);background:var(--card)}
+input:focus{border-color:var(--focus)}
+.field{position:relative}
+#price{padding-right:52px}
+.clr{position:absolute;right:9px;top:50%;transform:translateY(-50%);width:36px;height:36px;border:0;border-radius:50%;background:var(--x-bg);color:var(--x-text);font-size:16px;line-height:1}
+input.bad{border-color:var(--danger)}
+input::placeholder{color:var(--muted);opacity:.55;font-weight:500;font-size:18px}
+.hint{font-size:12px;color:var(--muted);margin:7px 0 20px}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:20px}
+button{font:inherit;cursor:pointer}
+.term{border:1px solid var(--border);background:var(--soft);border-radius:12px;padding:12px 4px;font-weight:700;color:var(--term-text)}
+.term small{display:block;font-size:11px;font-weight:500;margin-top:3px}
+.term.active{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
+.line{height:1px;background:var(--line);margin:17px 0}
+.detail{display:flex;justify-content:space-between;gap:12px;margin:12px 0;font-size:14px}
+.detail span{color:var(--muted)}.detail strong{text-align:right}
+.result{background:var(--result-bg);border-radius:15px;padding:16px;margin-top:18px}
+.result .caption{font-size:13px;color:var(--result-cap)}
+.total{font-size:clamp(25px,7vw,32px);font-weight:800;color:var(--accent-text);margin:5px 0 15px;overflow-wrap:anywhere}
+.monthly{font-size:23px;font-weight:750;margin-top:4px;overflow-wrap:anywhere}
+.author{text-align:center;font-size:12px;color:var(--muted);margin:18px 0 6px}
+.contact{display:flex;flex-wrap:wrap;justify-content:center;gap:0 8px;margin:0 0 10px;font-size:13px}
+.contact a{display:inline-flex;align-items:center;gap:7px;min-height:44px;padding:0 12px;color:var(--accent-text);font-weight:650;text-decoration:none}
+.contact svg{flex-shrink:0}
+.note{font-size:12px;line-height:1.5;color:var(--muted);margin:15px 2px 0}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:var(--tabs-bg);padding:5px;border-radius:15px;margin-bottom:16px}
+.tab{border:0;background:transparent;border-radius:11px;padding:12px 6px;font-weight:700;font-size:14px;color:var(--tab-text)}
+.tab small{font-weight:500;font-size:11px}
+.tab.active{background:var(--tab-on-bg);color:var(--tab-on-text);box-shadow:0 2px 8px var(--shadow)}
+.hbtns{margin-left:auto;display:flex;gap:8px;flex-shrink:0}
+.gear svg{display:block;margin:auto}
+.gear{width:44px;height:44px;border:1px solid var(--border);border-radius:14px;background:var(--card);font-size:20px;line-height:1;color:var(--text)}
+.modal{position:fixed;inset:0;background:var(--overlay);display:flex;align-items:flex-end;justify-content:center;z-index:50;padding:0}
+.modal[hidden]{display:none}
+.sheet{background:var(--card);color:var(--text);width:100%;max-width:520px;max-height:92vh;overflow-y:auto;border-radius:22px 22px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom))}
+.shd{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}
+.shd h2{font-size:19px;margin:0}
+.x{border:0;background:var(--x-bg);width:36px;height:36px;border-radius:50%;font-size:18px;color:var(--x-text)}
+.sgroup{margin-top:16px}
+.sgroup h3{font-size:15px;margin:0 0 8px;color:var(--accent-text)}
+.srow{display:grid;grid-template-columns:60px 1fr 1fr;gap:8px;align-items:center;margin-bottom:8px;font-size:14px}
+.srow input{font-size:16px;padding:10px;font-weight:600;text-align:center}
+.shead{font-size:12px;color:var(--muted);font-weight:650;margin-bottom:6px}
+.shead span:not(:first-child){text-align:center}
+.serr{color:var(--danger);font-size:13px;min-height:18px;margin:10px 0 0}
+.sbtn{width:100%;padding:14px;border-radius:12px;font-weight:700;border:0;margin-top:10px}
+.sbtn.save{background:var(--accent);color:var(--on-accent)}
+.sbtn.def{background:var(--card);border:1px solid var(--border);color:var(--text);font-weight:650}
+.pin{text-align:center;letter-spacing:14px;font-size:26px;margin-top:10px;-webkit-text-security:disc}
+.reset{width:100%;margin-top:15px;padding:13px;border:1px solid var(--border);border-radius:12px;background:var(--card);color:var(--text);font-weight:650}
+</style>
+<script>
+(function(){
+  var K='ishonch_theme', root=document.documentElement, mq=window.matchMedia('(prefers-color-scheme:dark)');
+  var COL={light:'#146c43',dark:'#0e1511'};
+  function stored(){try{var v=localStorage.getItem(K);return v==='light'||v==='dark'?v:null;}catch(e){return null;}}
+  function current(){return root.getAttribute('data-theme')||(mq.matches?'dark':'light');}
+  function icon(){var b=document.getElementById('theme');if(b)b.setAttribute('aria-label',current()==='dark'?'Yorug‘ rejimga o‘tish':'Qorong‘u rejimga o‘tish');}
+  function apply(t){
+    if(t){
+      root.setAttribute('data-theme',t);
+      document.querySelectorAll('meta[name="theme-color"]').forEach(function(m,i){if(i)m.remove();else{m.removeAttribute('media');m.content=COL[t];}});
+    }
+    icon();
+  }
+  var t0=stored(); if(t0) apply(t0);
+  document.addEventListener('DOMContentLoaded',function(){
+    icon();
+    document.getElementById('theme').addEventListener('click',function(){
+      var n=current()==='dark'?'light':'dark';
+      apply(n);
+      try{localStorage.setItem(K,n);}catch(e){}
+    });
+  });
+  if(mq.addEventListener)mq.addEventListener('change',function(){if(!stored())icon();});
+})();
+</script>
+</head>
+<body>
+<main>
+<header><img class="logo" src="logo.png" alt="Ishonch" width="48" height="48"><div><h1>Ishonch kalkulator</h1><div class="sub">Kredit narxini hisoblash</div></div><div class="hbtns"><button class="gear" id="theme" type="button" aria-label="Mavzuni almashtirish"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/></svg></button><button class="gear" id="gear" type="button" aria-label="Sozlamalar"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h9M17 6h3M4 12h3M11 12h9M4 18h11M19 18h1"/><circle cx="15" cy="6" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="18" r="2"/></svg></button></div></header>
+<div class="tabs" id="tabs">
+<button class="tab active" data-type="official" type="button">Rasmiy<br><small>(ish joyi bor)</small></button>
+<button class="tab" data-type="unofficial" type="button">Norasmiy<br><small>(ish joyi yo‘q)</small></button>
+</div>
+<section class="card">
+<label for="price">Tovarning naqd narxi (so‘m)</label>
+<div class="field"><input id="price" type="text" inputmode="numeric" autocomplete="off" placeholder="Masalan: 10 000 000"><button class="clr" id="clr" type="button" aria-label="Narxni o‘chirish" hidden>✕</button></div>
+<div class="hint">Raqam kiriting — mingliklar avtomatik ajratiladi.</div>
+<label>Kredit muddati</label>
+<div class="grid" id="terms"></div>
+<div class="line"></div>
+<div class="detail"><span>Front marja</span><strong id="five">0 so‘m</strong></div>
+<div class="detail"><span>Bek marja</span><strong id="second">0 so‘m</strong></div>
+<div class="result">
+<div class="caption">Jami kredit narxi</div>
+<div class="total" id="total">0 so‘m</div>
+<div class="caption" id="monthlyLabel">3 oyga oyma-oy to‘lov</div>
+<div class="monthly" id="monthly">0 so‘m</div>
+</div>
+<button class="reset" id="reset" type="button">Tozalash</button>
+</section>
+<p class="note">Hisoblash: avval naqd narxga front marja qo‘shiladi, so‘ng hosil bo‘lgan summaga tanlangan muddat bo‘yicha bek marja qo‘shiladi. Oylik to‘lov jami summani oylar soniga teng bo‘lish orqali hisoblanadi.</p>
+<div class="author">Dastur yaratuvchisi: <b>Djurabayev Kamronbek</b></div>
+<div class="contact"><a href="tel:+998878396646"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6.62 10.79a15.05 15.05 0 0 0 6.59 6.59l2.2-2.2a1 1 0 0 1 1.02-.24c1.12.37 2.33.57 3.57.57a1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.57a1 1 0 0 1-.25 1.02z"/></svg> +998 (87) 839 66 46</a><a href="https://t.me/jurabayev770" target="_blank" rel="noopener"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M22 3 2 11l6 2 2 7 3-4 5 4z"/></svg> @jurabayev770</a></div>
+</main>
+<div class="modal" id="settings" hidden>
+<div class="sheet">
+<div class="shd"><h2>Sozlamalar</h2><button class="x" id="sClose" type="button" aria-label="Yopish">✕</button></div>
+<div class="sub">Foizlarni o‘zgartiring (0 dan 100 gacha). Faqat shu qurilmada saqlanadi.</div>
+<div id="settingsBody"></div>
+<div class="serr" id="sError"></div>
+<button class="sbtn save" id="sSave" type="button">Saqlash</button>
+<button class="sbtn def" id="sDefault" type="button">Boshlang‘ich holatga qaytarish</button>
+</div>
+</div>
+<div class="modal" id="pinModal" hidden>
+<div class="sheet">
+<div class="shd"><h2 id="pinTitle">PIN-kod</h2><button class="x" id="pClose" type="button" aria-label="Yopish">✕</button></div>
+<div class="sub" id="pinDesc"></div>
+<div id="pinFields"></div>
+<div class="serr" id="pinErr"></div>
+<button class="sbtn save" id="pOk" type="button">Davom etish</button>
+</div>
+</div>
+<script>
+(function(){
+  const DEFAULTS = {
+    official:   {3:[5,15], 6:[5,30], 9:[5,38], 12:[5,42]},
+    unofficial: {3:[5,20], 6:[5,33], 9:[5,45], 12:[5,50]}
+  };
+  const KEY = 'ishonch_plans_v1';
+  const clone = o => JSON.parse(JSON.stringify(o));
+  function loadPlans(){
+    try{
+      const raw = localStorage.getItem(KEY);
+      if(raw){
+        const p = JSON.parse(raw);
+        const ok = ['official','unofficial'].every(t => [3,6,9,12].every(m => p[t] && Array.isArray(p[t][m]) && p[t][m].length===2 && p[t][m].every(v => typeof v==='number' && isFinite(v) && v>=0 && v<=100)));
+        if(ok) return p;
+      }
+    }catch(e){}
+    return clone(DEFAULTS);
+  }
+  let plans = loadPlans();
+  let type = 'official';
+  const termsBox = document.getElementById('terms');
+  function renderTerms(){
+    termsBox.innerHTML = '';
+    Object.keys(plans[type]).forEach(function(m){
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'term' + (Number(m)===months ? ' active' : '');
+      b.dataset.month = m;
+      b.textContent = m + ' oy';
+      termsBox.appendChild(b);
+    });
+  }
+  const priceInput = document.getElementById('price');
+  let months = 3;
+  const fmt = n => Math.round(n).toLocaleString('en-US').replace(/,/g,' ') + ' so‘m';
+  const parse = s => Number(String(s).replace(/\D/g,'')) || 0;
+  function calculate(){
+    const p = parse(priceInput.value);
+    document.getElementById('monthlyLabel').textContent = months + ' oyga oyma-oy to‘lov';
+    document.getElementById('clr').hidden = !p;
+    if(!p){
+      ['five','second','total','monthly'].forEach(function(id){ document.getElementById(id).textContent = '—'; });
+      return;
+    }
+    const r = plans[type][months];
+    const first = p * r[0] / 100;
+    const intermediate = p + first;
+    const second = intermediate * r[1] / 100;
+    const total = intermediate + second;
+    document.getElementById('five').textContent = fmt(first);
+    document.getElementById('second').textContent = fmt(second);
+    document.getElementById('total').textContent = fmt(total);
+    document.getElementById('monthly').textContent = fmt(total/months);
+  }
+  function groupDigits(d){ return d.replace(/\B(?=(\d{3})+(?!\d))/g,' '); }
+  priceInput.addEventListener('input', function(){
+    const raw = this.value;
+    const caret = (this.selectionStart == null) ? raw.length : this.selectionStart;
+    let before = raw.slice(0, caret).replace(/\D/g,'').length;
+    let digits = raw.replace(/\D/g,'');
+    const zeros = digits.length - digits.replace(/^0+/,'').length;
+    digits = digits.replace(/^0+/,'').slice(0,12);
+    before = Math.min(Math.max(0, before - zeros), digits.length);
+    const text = groupDigits(digits);
+    this.value = text;
+    let pos = 0;
+    if(before > 0){
+      let cnt = 0;
+      for(let i=0;i<text.length;i++){
+        if(/\d/.test(text[i])) cnt++;
+        if(cnt === before){ pos = i+1; break; }
+      }
+    }
+    if(document.activeElement === this){ try{ this.setSelectionRange(pos,pos); }catch(e){} }
+    calculate();
+  });
+  document.getElementById('clr').addEventListener('click', function(){
+    priceInput.value = '';
+    calculate();
+    priceInput.focus();
+  });
+  termsBox.addEventListener('click', function(e){
+    const btn = e.target.closest('.term');
+    if(!btn) return;
+    months = Number(btn.dataset.month);
+    renderTerms();
+    calculate();
+  });
+  document.querySelectorAll('.tab').forEach(t => t.addEventListener('click', function(){
+    type = this.dataset.type;
+    document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x===this));
+    renderTerms();
+    calculate();
+  }));
+  document.getElementById('reset').addEventListener('click', function(){
+    priceInput.value = '';
+    months = 3;
+    renderTerms();
+    calculate();
+    priceInput.focus();
+  });
+  const modal = document.getElementById('settings');
+  const sBody = document.getElementById('settingsBody');
+  const sErr = document.getElementById('sError');
+  const names = {official:'Rasmiy (ish joyi bor)', unofficial:'Norasmiy'};
+  function openSettings(){
+    let h = '';
+    ['official','unofficial'].forEach(function(t){
+      h += '<div class="sgroup"><h3>'+names[t]+'</h3><div class="srow shead"><span>Muddat</span><span>Front marja %</span><span>Bek marja %</span></div>';
+      [3,6,9,12].forEach(function(m){
+        h += '<div class="srow"><span>'+m+' oy</span>'
+          + '<input type="text" inputmode="decimal" data-t="'+t+'" data-m="'+m+'" data-i="0" value="'+plans[t][m][0]+'">'
+          + '<input type="text" inputmode="decimal" data-t="'+t+'" data-m="'+m+'" data-i="1" value="'+plans[t][m][1]+'"></div>';
+      });
+      h += '</div>';
+    });
+    sBody.innerHTML = h;
+    sErr.textContent = '';
+    modal.hidden = false;
+  }
+  function saveSettings(){
+    const next = clone(plans);
+    let bad = false;
+    sBody.querySelectorAll('input').forEach(function(inp){
+      const raw = inp.value.trim().replace(',','.');
+      const v = Number(raw);
+      if(raw === '' || !isFinite(v) || v < 0 || v > 100){ bad = true; inp.classList.add('bad'); return; }
+      inp.classList.remove('bad');
+      next[inp.dataset.t][inp.dataset.m][Number(inp.dataset.i)] = v;
+    });
+    if(bad){ sErr.textContent = 'Foizlar 0 dan 100 gacha bo‘lishi kerak (masalan: 15 yoki 12.5).'; return; }
+    plans = next;
+    try{ localStorage.setItem(KEY, JSON.stringify(plans)); }catch(e){}
+    modal.hidden = true;
+    renderTerms();
+    calculate();
+  }
+  /* ===== Saqlanmagan o'zgarishlar ogohlantirishi ===== */
+  function isDirty(){
+    return Array.prototype.some.call(sBody.querySelectorAll('input'), function(i){ return i.value.trim() !== i.defaultValue.trim(); });
+  }
+  function closeSettings(){
+    if(isDirty() && !confirm('Saqlanmagan o‘zgarishlar bor. Yopsangiz, ular yo‘qoladi. Yopilsinmi?')) return;
+    modal.hidden = true;
+  }
+  /* ===== PIN himoya (qotirilgan PIN) ===== */
+  const PIN_SALT = 'ishonch-v1';
+  const PIN_SHA = 'af582dc8ebe4b106aa26fc76a2181955db576e679af72fe6502963001de77265';
+  const PIN_FB = 'fa3252e455c411f12';
+  const LKEY = 'ishonch_pin_lock_v1';
+  const MAX_FAILS = 5, LOCK_MS = 30000;
+  try{ localStorage.removeItem('ishonch_pin_v1'); }catch(e){}
+  const pinModal = document.getElementById('pinModal');
+  const pinFields = document.getElementById('pinFields');
+  const pinErr = document.getElementById('pinErr');
+
+  function fallbackHash(str){
+    let h1 = 0xdeadbeef, h2 = 0x41c6ce57;
+    for(let i=0;i<str.length;i++){
+      const ch = str.charCodeAt(i);
+      h1 = Math.imul(h1 ^ ch, 2654435761);
+      h2 = Math.imul(h2 ^ ch, 1597334677);
+    }
+    h1 = Math.imul(h1 ^ (h1>>>16), 2246822507) ^ Math.imul(h2 ^ (h2>>>13), 3266489909);
+    h2 = Math.imul(h2 ^ (h2>>>16), 2246822507) ^ Math.imul(h1 ^ (h1>>>13), 3266489909);
+    return 'f' + (h2>>>0).toString(16) + (h1>>>0).toString(16);
+  }
+  async function checkPin(pin){
+    const text = PIN_SALT + ':' + pin;
+    try{
+      if(window.crypto && crypto.subtle){
+        const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
+        const hex = Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2,'0')).join('');
+        return hex === PIN_SHA;
+      }
+    }catch(e){}
+    return fallbackHash(text) === PIN_FB;
+  }
+  function getLock(){
+    try{
+      const l = JSON.parse(localStorage.getItem(LKEY));
+      if(l && typeof l.fails === 'number' && typeof l.until === 'number') return l;
+    }catch(e){}
+    return {fails:0, until:0};
+  }
+  function setLock(l){ try{ localStorage.setItem(LKEY, JSON.stringify(l)); }catch(e){} }
+
+  let afterPin = null;
+  function showPin(cb){
+    afterPin = cb;
+    document.getElementById('pinTitle').textContent = 'PIN-kodni kiriting';
+    document.getElementById('pinDesc').textContent = 'Sozlamalarni ochish uchun 4 xonali PIN-kod kerak.';
+    document.getElementById('pOk').textContent = 'Ochish';
+    pinFields.innerHTML = '<input class="pin" id="pin1" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" aria-label="PIN-kod">';
+    pinErr.textContent = '';
+    const inp = document.getElementById('pin1');
+    inp.addEventListener('input', function(){
+      this.value = this.value.replace(/\D/g,'').slice(0,4);
+      if(this.value.length === 4) submitPin();
+    });
+    inp.addEventListener('keydown', function(e){ if(e.key === 'Enter'){ e.preventDefault(); submitPin(); } });
+    pinModal.hidden = false;
+    setTimeout(function(){ inp.focus(); }, 50);
+  }
+  function closePin(){ pinModal.hidden = true; pinFields.innerHTML = ''; afterPin = null; }
+  let pinBusy = false;
+  async function submitPin(){
+    if(pinBusy) return;
+    pinBusy = true;
+    try{
+      const a = document.getElementById('pin1');
+      if(!a) return;
+      const pin = a.value;
+      const lock = getLock();
+      const now = Date.now();
+      if(lock.until > now){
+        pinErr.textContent = 'Juda ko‘p xato urinish. ' + Math.ceil((lock.until-now)/1000) + ' soniyadan keyin urinib ko‘ring.';
+        a.value = ''; return;
+      }
+      if(!/^\d{4}$/.test(pin)){ pinErr.textContent = 'PIN-kod 4 ta raqamdan iborat.'; return; }
+      if(await checkPin(pin)){
+        setLock({fails:0, until:0});
+        const cb = afterPin; closePin(); if(cb) cb();
+      }else{
+        const fails = lock.fails + 1;
+        if(fails >= MAX_FAILS){
+          setLock({fails:0, until:Date.now()+LOCK_MS});
+          pinErr.textContent = 'Juda ko‘p xato urinish. 30 soniyadan keyin urinib ko‘ring.';
+        }else{
+          setLock({fails:fails, until:0});
+          pinErr.textContent = 'PIN-kod noto‘g‘ri. Qolgan urinishlar: ' + (MAX_FAILS - fails);
+        }
+        a.value = ''; a.focus();
+      }
+    }finally{ pinBusy = false; }
+  }
+  document.getElementById('pOk').addEventListener('click', submitPin);
+  document.getElementById('pClose').addEventListener('click', closePin);
+  pinModal.addEventListener('click', function(e){ if(e.target === pinModal) closePin(); });
+  document.getElementById('gear').addEventListener('click', function(){ showPin(openSettings); });
+  document.getElementById('sClose').addEventListener('click', closeSettings);
+  modal.addEventListener('click', function(e){ if(e.target === modal) closeSettings(); });
+  document.getElementById('sSave').addEventListener('click', saveSettings);
+  document.getElementById('sDefault').addEventListener('click', function(){
+    if(!confirm('Foizlar boshlang‘ich holatga qaytarilsinmi?')) return;
+    plans = clone(DEFAULTS);
+    try{ localStorage.removeItem(KEY); }catch(e){}
+    modal.hidden = true;
+    renderTerms();
+    calculate();
+  });
+  renderTerms();
+  calculate();
+})();
+if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){});});}
+</script>
+</body>
+</html>
