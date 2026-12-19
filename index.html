@@ -107,6 +107,18 @@ button{font:inherit;cursor:pointer}
 @keyframes nyfall{0%{transform:translate(0,-5vh) rotate(0)}50%{transform:translate(24px,55vh) rotate(180deg)}100%{transform:translate(-10px,108vh) rotate(360deg)}}
 @media (prefers-reduced-motion:reduce){.flake,.garland i{animation:none}}
 /* ===== /YANGI YIL ===== */
+
+#terms[hidden]{display:none}
+.cmp{margin-top:14px}
+.cmp h2{font-size:16px;margin:0 0 8px}
+.cmp .crow{display:grid;grid-template-columns:.8fr 1.1fr 1.3fr;gap:6px;align-items:center;width:100%;padding:12px;margin-bottom:6px;border:1px solid var(--border);border-radius:12px;background:var(--card);color:var(--text);font-size:14px;text-align:right}
+.cmp .crow span:first-child{text-align:left}
+.cmp .chead{border:0;background:none;padding:0 12px;margin-bottom:4px;font-size:12px;font-weight:650;color:var(--muted)}
+.cmp button.crow{font-family:inherit;cursor:pointer}
+.cmp .crow.on{background:var(--result-bg);border-color:var(--accent)}
+.cmp .m{font-weight:700}
+.cmp .mo{font-weight:800;color:var(--accent-text)}
+.cmp .to{color:var(--muted)}
 </style>
 <script>
 (function(){
@@ -147,8 +159,12 @@ button{font:inherit;cursor:pointer}
 <label for="price">Tovarning naqd narxi (so‘m)</label>
 <div class="field"><input id="price" type="text" inputmode="numeric" autocomplete="off" placeholder="Masalan: 10 000 000"><button class="clr" id="clr" type="button" aria-label="Narxni o‘chirish" hidden>✕</button></div>
 <div class="hint">Raqam kiriting — mingliklar avtomatik ajratiladi.</div>
-<label>Kredit muddati</label>
-<div class="grid" id="terms"></div>
+<div class="grid" id="terms" hidden></div>
+<div class="cmp" id="cmp" hidden>
+<h2>Kredit muddatini tanlang</h2>
+<div class="crow chead"><span>Muddat</span><span>Oyiga</span><span>Jami (so‘m)</span></div>
+<div id="cmpRows"></div>
+</div>
 <div class="line"></div>
 <div class="detail"><span>Front marja</span><strong id="five">0 so‘m</strong></div>
 <div class="detail"><span>Bek marja</span><strong id="second">0 so‘m</strong></div>
@@ -220,12 +236,33 @@ button{font:inherit;cursor:pointer}
   let months = 3;
   const fmt = n => Math.round(n).toLocaleString('en-US').replace(/,/g,' ') + ' so‘m';
   const parse = s => Number(String(s).replace(/\D/g,'')) || 0;
+  const num = n => Math.round(n).toLocaleString('en-US').replace(/,/g,' ');
+  const cmpRows = document.getElementById('cmpRows');
+  function renderCompare(p){
+    let h = '';
+    Object.keys(plans[type]).forEach(function(m){
+      const r = plans[type][m];
+      const mid = p + p * r[0] / 100;
+      const tot = mid + mid * r[1] / 100;
+      h += '<button type="button" class="crow' + (Number(m)===months ? ' on' : '') + '" data-m="' + m + '"><span class="m">' + m + ' oy</span><span class="mo">' + num(tot/m) + '</span><span class="to">' + num(tot) + '</span></button>';
+    });
+    cmpRows.innerHTML = h;
+    document.getElementById('cmp').hidden = false;
+  }
+  cmpRows.addEventListener('click', function(e){
+    const b = e.target.closest('.crow');
+    if(!b) return;
+    months = Number(b.dataset.m);
+    renderTerms();
+    calculate();
+  });
   function calculate(){
     const p = parse(priceInput.value);
     document.getElementById('monthlyLabel').textContent = months + ' oyga oyma-oy to‘lov';
     document.getElementById('clr').hidden = !p;
     if(!p){
       ['five','second','total','monthly'].forEach(function(id){ document.getElementById(id).textContent = '—'; });
+      document.getElementById('cmp').hidden = true;
       return;
     }
     const r = plans[type][months];
@@ -237,6 +274,7 @@ button{font:inherit;cursor:pointer}
     document.getElementById('second').textContent = fmt(second);
     document.getElementById('total').textContent = fmt(total);
     document.getElementById('monthly').textContent = fmt(total/months);
+    renderCompare(p);
   }
   function groupDigits(d){ return d.replace(/\B(?=(\d{3})+(?!\d))/g,' '); }
   priceInput.addEventListener('input', function(){
