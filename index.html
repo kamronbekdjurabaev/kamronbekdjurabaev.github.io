@@ -166,8 +166,6 @@ button{font:inherit;cursor:pointer}
 <div id="cmpRows"></div>
 </div>
 <div class="line"></div>
-<div class="detail"><span>Front marja</span><strong id="five">0 so‘m</strong></div>
-<div class="detail"><span>Bek marja</span><strong id="second">0 so‘m</strong></div>
 <div class="result">
 <div class="caption">Jami kredit narxi</div>
 <div class="total" id="total">0 so‘m</div>
@@ -176,7 +174,6 @@ button{font:inherit;cursor:pointer}
 </div>
 <button class="reset" id="reset" type="button">Tozalash</button>
 </section>
-<p class="note">Hisoblash: avval naqd narxga front marja qo‘shiladi, so‘ng hosil bo‘lgan summaga tanlangan muddat bo‘yicha bek marja qo‘shiladi. Oylik to‘lov jami summani oylar soniga teng bo‘lish orqali hisoblanadi.</p>
 <div class="author">Dastur yaratuvchisi: <b>Djurabayev Kamronbek</b></div>
 <div class="contact"><a href="tel:+998878396646"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6.62 10.79a15.05 15.05 0 0 0 6.59 6.59l2.2-2.2a1 1 0 0 1 1.02-.24c1.12.37 2.33.57 3.57.57a1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.57a1 1 0 0 1-.25 1.02z"/></svg> +998 (87) 839 66 46</a><a href="https://t.me/jurabayev770" target="_blank" rel="noopener"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M22 3 2 11l6 2 2 7 3-4 5 4z"/></svg> @jurabayev770</a></div>
 </main>
@@ -261,7 +258,7 @@ button{font:inherit;cursor:pointer}
     document.getElementById('monthlyLabel').textContent = months + ' oyga oyma-oy to‘lov';
     document.getElementById('clr').hidden = !p;
     if(!p){
-      ['five','second','total','monthly'].forEach(function(id){ document.getElementById(id).textContent = '—'; });
+      ['total','monthly'].forEach(function(id){ document.getElementById(id).textContent = '—'; });
       document.getElementById('cmp').hidden = true;
       return;
     }
@@ -270,8 +267,6 @@ button{font:inherit;cursor:pointer}
     const intermediate = p + first;
     const second = intermediate * r[1] / 100;
     const total = intermediate + second;
-    document.getElementById('five').textContent = fmt(first);
-    document.getElementById('second').textContent = fmt(second);
     document.getElementById('total').textContent = fmt(total);
     document.getElementById('monthly').textContent = fmt(total/months);
     renderCompare(p);
