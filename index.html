@@ -169,7 +169,7 @@ button{font:inherit;cursor:pointer}
 <div class="result">
 <div class="caption">Jami kredit narxi</div>
 <div class="total" id="total">0 so‘m</div>
-<div class="caption" id="monthlyLabel">3 oyga oyma-oy to‘lov</div>
+<div class="caption" id="monthlyLabel">Oyma-oy to‘lov</div>
 <div class="monthly" id="monthly">0 so‘m</div>
 </div>
 <button class="reset" id="reset" type="button">Tozalash</button>
@@ -255,7 +255,7 @@ button{font:inherit;cursor:pointer}
   });
   function calculate(){
     const p = parse(priceInput.value);
-    document.getElementById('monthlyLabel').textContent = months + ' oyga oyma-oy to‘lov';
+    document.getElementById('monthlyLabel').textContent = 'Oyma-oy to‘lov';
     document.getElementById('clr').hidden = !p;
     if(!p){
       ['total','monthly'].forEach(function(id){ document.getElementById(id).textContent = '—'; });
